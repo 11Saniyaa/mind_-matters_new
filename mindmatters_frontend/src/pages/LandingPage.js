@@ -269,7 +269,8 @@ export default function LandingPage() {
             {isAuthenticated && (
               <>
                 <Link to="/dashboard" className="nav-link">Dashboard</Link>
-                <Link to="/chatbot" className="nav-link">AI Chatbot</Link>
+                <Link to="/goals" className="nav-link">Goals</Link>
+                <Link to="/meditation" className="nav-link">Meditation</Link>
                 <Link to="/assessment" className="nav-link">Assessment</Link>
                 <Link to="/journal" className="nav-link">Journal</Link>
               </>
@@ -305,7 +306,7 @@ export default function LandingPage() {
               Transform your <span className="highlight">well-being</span>.
             </h1>
             <p className="description">
-              MindMatters offers personalized <strong>mental health assessments</strong> and an AI-powered <strong>supportive chatbot</strong> to help you understand, reflect, and grow.
+              MindMatters offers personalized <strong>mental health assessments</strong>, <strong>mood tracking</strong>, and <strong>wellness tools</strong> to help you understand, reflect, and grow.
             </p>
             <Link to="/features" className="cta-button">Get Started</Link>
           </div>

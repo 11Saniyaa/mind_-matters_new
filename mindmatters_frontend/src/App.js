@@ -10,7 +10,8 @@ import ResultPage from './pages/ResultPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
-import ChatbotPage from './pages/ChatbotPage';
+import GoalsPage from './pages/GoalsPage';
+import MeditationPage from './pages/MeditationPage';
 import './App.css';
 
 function App() {
@@ -57,10 +58,18 @@ function App() {
             } 
           />
           <Route 
-            path="/chatbot" 
+            path="/goals" 
             element={
               <ProtectedRoute>
-                <ChatbotPage />
+                <GoalsPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/meditation" 
+            element={
+              <ProtectedRoute>
+                <MeditationPage />
               </ProtectedRoute>
             } 
           />
