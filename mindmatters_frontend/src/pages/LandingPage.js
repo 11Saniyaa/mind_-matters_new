@@ -269,6 +269,7 @@ export default function LandingPage() {
             {isAuthenticated && (
               <>
                 <Link to="/dashboard" className="nav-link">Dashboard</Link>
+                <Link to="/chatbot" className="nav-link">AI Chatbot</Link>
                 <Link to="/assessment" className="nav-link">Assessment</Link>
                 <Link to="/journal" className="nav-link">Journal</Link>
               </>

@@ -10,6 +10,7 @@ import ResultPage from './pages/ResultPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
+import ChatbotPage from './pages/ChatbotPage';
 import './App.css';
 
 function App() {
@@ -52,6 +53,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <DashboardPage />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/chatbot" 
+            element={
+              <ProtectedRoute>
+                <ChatbotPage />
               </ProtectedRoute>
             } 
           />

@@ -7,6 +7,7 @@ import authRoutes from "./routes/authRoutes.js";
 import journalRoutes from "./routes/journalRoutes.js";
 import assessmentRoutes from "./routes/assessmentRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
+import chatbotRoutes from "./routes/chatbotRoutes.js";
 import { protect } from "./middleware/authMiddleware.js";
 
 dotenv.config();
@@ -26,6 +27,9 @@ app.use("/api/assessment", protect, assessmentRoutes);
 
 // Analytics routes (protected - require authentication)
 app.use("/api/analytics", protect, analyticsRoutes);
+
+// Chatbot routes (protected - require authentication)
+app.use("/api/chatbot", protect, chatbotRoutes);
 
 const PORT = process.env.PORT || 5000;
 
