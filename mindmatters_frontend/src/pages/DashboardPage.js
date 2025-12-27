@@ -58,6 +58,37 @@ const DashboardPage = () => {
     }
   };
 
+  const handleDownloadPDF = async () => {
+    try {
+      const response = await fetch("http://localhost:5000/api/report/pdf", {
+        headers: getAuthHeaders(),
+      });
+
+      if (response.status === 401) {
+        navigate("/login");
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error("Failed to generate PDF");
+      }
+
+      // Create blob and download
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mindmatters-report-${new Date().toISOString().split('T')[0]}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (err) {
+      setError("Failed to download PDF report. Please try again.");
+      console.error("Error downloading PDF:", err);
+    }
+  };
+
   // Prepare data for charts
   const prepareMoodTrendData = () => {
     if (!analytics || !analytics.moodTrends) return [];
@@ -426,6 +457,24 @@ const DashboardPage = () => {
           justifyContent: "center",
           flexWrap: "wrap"
         }}>
+          <button
+            onClick={handleDownloadPDF}
+            style={{
+              padding: "14px 28px",
+              backgroundColor: "#ef4444",
+              color: "white",
+              border: "none",
+              borderRadius: "12px",
+              fontSize: "16px",
+              fontWeight: "600",
+              cursor: "pointer",
+              transition: "background-color 0.3s"
+            }}
+            onMouseOver={(e) => e.target.style.backgroundColor = "#dc2626"}
+            onMouseOut={(e) => e.target.style.backgroundColor = "#ef4444"}
+          >
+            📄 Download PDF Report
+          </button>
           <button
             onClick={() => navigate("/journal")}
             style={{

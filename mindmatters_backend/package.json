@@ -22,6 +22,7 @@
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.16.0",
     "node-fetch": "^3.3.2",
+    "pdfkit": "^0.17.2",
     "react-router-dom": "^7.11.0",
     "sentiment": "^5.0.2",
     "vader-sentiment": "^1.1.3"
