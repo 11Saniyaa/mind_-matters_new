@@ -266,8 +266,13 @@ export default function LandingPage() {
           <div className="nav-links">
             <Link to="/" className="nav-link">Home</Link>
             <Link to="/features" className="nav-link">Features</Link>
-            <Link to="/assessment" className="nav-link">Assessment</Link>
-            <Link to="/journal" className="nav-link">Journal</Link>
+            {isAuthenticated && (
+              <>
+                <Link to="/dashboard" className="nav-link">Dashboard</Link>
+                <Link to="/assessment" className="nav-link">Assessment</Link>
+                <Link to="/journal" className="nav-link">Journal</Link>
+              </>
+            )}
             {isAuthenticated ? (
               <>
                 <span className="nav-link" style={{ color: "#93c5fd" }}>
