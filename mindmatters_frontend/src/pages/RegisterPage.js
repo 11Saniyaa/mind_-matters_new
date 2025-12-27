@@ -37,10 +37,20 @@ export default function RegisterPage() {
         body: JSON.stringify({ name, email, password }),
       });
 
-      const data = await response.json();
+      // Check if response is ok before parsing JSON
+      let data;
+      try {
+        data = await response.json();
+      } catch (parseError) {
+        // If JSON parsing fails, server might be down
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}. Make sure backend server is running on port 5000.`);
+        }
+        throw new Error("Invalid response from server");
+      }
 
       if (!response.ok) {
-        throw new Error(data.message || "Registration failed");
+        throw new Error(data.message || `Registration failed: ${response.status}`);
       }
 
       // Store token and user info using AuthContext
@@ -49,7 +59,13 @@ export default function RegisterPage() {
       // Redirect to journal page (main feature)
       navigate("/journal");
     } catch (err) {
-      setError(err.message);
+      // Better error messages
+      if (err.message.includes("Failed to fetch") || err.message.includes("NetworkError")) {
+        setError("Cannot connect to server. Please make sure the backend server is running on port 5000.");
+      } else {
+        setError(err.message || "Registration failed. Please try again.");
+      }
+      console.error("Registration error:", err);
     } finally {
       setLoading(false);
     }

@@ -122,21 +122,21 @@ router.post("/", async (req, res) => {
     const entry = newEntry[0];
     
     // Parse tags safely
-    let tags = [];
+    let parsedTags = [];
     try {
       if (entry.tags) {
         if (typeof entry.tags === 'string') {
-          tags = JSON.parse(entry.tags);
+          parsedTags = JSON.parse(entry.tags);
         } else if (Array.isArray(entry.tags)) {
-          tags = entry.tags;
+          parsedTags = entry.tags;
         }
       }
     } catch (e) {
       console.warn("Error parsing tags:", e);
-      tags = [];
+      parsedTags = [];
     }
     
-    entry.tags = tags;
+    entry.tags = parsedTags;
     entry._id = entry.id;
 
     console.log("✅ Journal entry created successfully:", entry.id);
@@ -178,21 +178,21 @@ router.put("/:id", async (req, res) => {
     const entry = updatedEntry[0];
     
     // Parse tags safely
-    let tags = [];
+    let parsedTags = [];
     try {
       if (entry.tags) {
         if (typeof entry.tags === 'string') {
-          tags = JSON.parse(entry.tags);
+          parsedTags = JSON.parse(entry.tags);
         } else if (Array.isArray(entry.tags)) {
-          tags = entry.tags;
+          parsedTags = entry.tags;
         }
       }
     } catch (e) {
       console.warn("Error parsing tags:", e);
-      tags = [];
+      parsedTags = [];
     }
     
-    entry.tags = tags;
+    entry.tags = parsedTags;
     entry._id = entry.id;
 
     res.json(entry);
