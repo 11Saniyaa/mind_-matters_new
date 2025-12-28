@@ -12,11 +12,13 @@ import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import GoalsPage from './pages/GoalsPage';
 import MeditationPage from './pages/MeditationPage';
+import NotificationSystem from './components/NotificationSystem';
 import './App.css';
 
 function App() {
   return (
     <AuthProvider>
+      <NotificationSystem />
       <Router>
         <Routes>
           <Route path="/" element={<LandingPage />} />

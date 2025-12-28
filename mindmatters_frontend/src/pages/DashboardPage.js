@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import API_BASE_URL from "../config/api";
 import Navigation from "../components/Navigation";
+import MoodVisualization3D from "../components/MoodVisualization3D";
+import AchievementSystem from "../components/AchievementSystem";
 import {
   LineChart,
   Line,
@@ -260,6 +262,35 @@ const DashboardPage = () => {
             Welcome back, {user?.name}! Here's your mood journey.
           </p>
         </div>
+
+        {/* 3D Mood Visualization */}
+        <div style={{
+          backgroundColor: "#1e293b",
+          padding: "30px",
+          borderRadius: "16px",
+          border: "1px solid #334155",
+          marginBottom: "40px"
+        }}>
+          <h2 style={{ color: "#93c5fd", fontSize: "24px", marginBottom: "20px", textAlign: "center" }}>
+            🎨 Interactive 3D Mood Visualization
+          </h2>
+          <div style={{ 
+            background: "linear-gradient(135deg, #0f172a, #1e293b)",
+            borderRadius: "12px",
+            padding: "20px",
+            minHeight: "400px"
+          }}>
+            <MoodVisualization3D 
+              mood={Object.entries(analytics.moodDistribution || {})
+                .sort(([, a], [, b]) => b - a)[0]?.[0]}
+              moodScore={analytics.averageMoodScore}
+              entries={analytics.moodTrends || []}
+            />
+          </div>
+        </div>
+
+        {/* Achievement System */}
+        <AchievementSystem />
 
         {/* Stats Cards */}
         <div style={{
