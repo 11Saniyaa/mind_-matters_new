@@ -252,108 +252,244 @@ const DashboardPage = () => {
         }
       `}</style>
 
-      <div style={{ maxWidth: "1400px", margin: "0 auto" }}>
-        {/* Header */}
-        <div style={{ marginBottom: "40px" }}>
-          <h1 style={{ color: "#93c5fd", fontSize: "36px", marginBottom: "10px" }}>
-            📊 Mood Analytics Dashboard
-          </h1>
-          <p style={{ color: "#cbd5e1", fontSize: "18px" }}>
-            Welcome back, {user?.name}! Here's your mood journey.
-          </p>
-        </div>
-
-        {/* 3D Mood Visualization */}
-        <div style={{
-          backgroundColor: "#1e293b",
-          padding: "30px",
-          borderRadius: "16px",
-          border: "1px solid #334155",
-          marginBottom: "40px"
+      <div style={{ maxWidth: "1600px", margin: "0 auto" }}>
+        {/* Professional Header */}
+        <div style={{ 
+          marginBottom: "50px",
+          paddingBottom: "30px",
+          borderBottom: "2px solid #334155"
         }}>
-          <h2 style={{ color: "#93c5fd", fontSize: "24px", marginBottom: "20px", textAlign: "center" }}>
-            🎨 Interactive 3D Mood Visualization
-          </h2>
-          <div style={{ 
-            background: "linear-gradient(135deg, #0f172a, #1e293b)",
-            borderRadius: "12px",
-            padding: "20px",
-            minHeight: "400px"
-          }}>
-            <MoodVisualization3D 
-              mood={Object.entries(analytics.moodDistribution || {})
-                .sort(([, a], [, b]) => b - a)[0]?.[0]}
-              moodScore={analytics.averageMoodScore}
-              entries={analytics.moodTrends || []}
-            />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "20px" }}>
+            <div>
+              <h1 style={{ 
+                color: "#f1f5f9", 
+                fontSize: "42px", 
+                marginBottom: "12px",
+                fontWeight: "700",
+                background: "linear-gradient(135deg, #93c5fd 0%, #6366f1 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text"
+              }}>
+                Analytics Dashboard
+              </h1>
+              <p style={{ color: "#94a3b8", fontSize: "16px", margin: 0 }}>
+                Welcome back, <span style={{ color: "#93c5fd", fontWeight: 600 }}>{user?.name}</span> • Track your mental wellness journey
+              </p>
+            </div>
+            <div style={{
+              background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
+              padding: "12px 24px",
+              borderRadius: "12px",
+              color: "white",
+              fontWeight: 600,
+              fontSize: "14px",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px"
+            }}>
+              📊 {analytics.totalEntries} Total Entries
+            </div>
           </div>
         </div>
 
-        {/* Achievement System */}
-        <AchievementSystem />
-
-        {/* Stats Cards */}
+        {/* Stats Cards - Enhanced Design */}
         <div style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-          gap: "20px",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: "24px",
           marginBottom: "40px"
         }}>
           <div style={{
-            backgroundColor: "#1e293b",
-            padding: "24px",
-            borderRadius: "16px",
-            border: "1px solid #334155"
-          }}>
-            <div style={{ color: "#94a3b8", fontSize: "14px", marginBottom: "8px" }}>Total Entries</div>
-            <div style={{ color: "#93c5fd", fontSize: "32px", fontWeight: "700" }}>
+            background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+            padding: "28px",
+            borderRadius: "20px",
+            border: "1px solid #334155",
+            boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
+            transition: "transform 0.3s ease, box-shadow 0.3s ease",
+            position: "relative",
+            overflow: "hidden"
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = "translateY(-4px)";
+            e.currentTarget.style.boxShadow = "0 8px 30px rgba(99, 102, 241, 0.2)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = "translateY(0)";
+            e.currentTarget.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.3)";
+          }}
+          >
+            <div style={{ 
+              position: "absolute",
+              top: "-20px",
+              right: "-20px",
+              width: "100px",
+              height: "100px",
+              background: "linear-gradient(135deg, rgba(99, 102, 241, 0.1), transparent)",
+              borderRadius: "50%"
+            }} />
+            <div style={{ color: "#94a3b8", fontSize: "13px", marginBottom: "12px", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.5px" }}>
+              Total Entries
+            </div>
+            <div style={{ color: "#93c5fd", fontSize: "40px", fontWeight: "700", marginBottom: "8px" }}>
               {analytics.totalEntries}
             </div>
-          </div>
-          <div style={{
-            backgroundColor: "#1e293b",
-            padding: "24px",
-            borderRadius: "16px",
-            border: "1px solid #334155"
-          }}>
-            <div style={{ color: "#94a3b8", fontSize: "14px", marginBottom: "8px" }}>Average Mood Score</div>
-            <div style={{ color: "#84cc16", fontSize: "32px", fontWeight: "700" }}>
-              {analytics.averageMoodScore.toFixed(1)}/10
+            <div style={{ color: "#64748b", fontSize: "12px" }}>
+              Journal entries tracked
             </div>
           </div>
+
           <div style={{
-            backgroundColor: "#1e293b",
-            padding: "24px",
-            borderRadius: "16px",
-            border: "1px solid #334155"
-          }}>
-            <div style={{ color: "#94a3b8", fontSize: "14px", marginBottom: "8px" }}>Most Common Mood</div>
-            <div style={{ color: "#a78bfa", fontSize: "32px", fontWeight: "700" }}>
+            background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+            padding: "28px",
+            borderRadius: "20px",
+            border: "1px solid #334155",
+            boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
+            transition: "transform 0.3s ease, box-shadow 0.3s ease",
+            position: "relative",
+            overflow: "hidden"
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = "translateY(-4px)";
+            e.currentTarget.style.boxShadow = "0 8px 30px rgba(16, 185, 129, 0.2)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = "translateY(0)";
+            e.currentTarget.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.3)";
+          }}
+          >
+            <div style={{ 
+              position: "absolute",
+              top: "-20px",
+              right: "-20px",
+              width: "100px",
+              height: "100px",
+              background: "linear-gradient(135deg, rgba(16, 185, 129, 0.1), transparent)",
+              borderRadius: "50%"
+            }} />
+            <div style={{ color: "#94a3b8", fontSize: "13px", marginBottom: "12px", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.5px" }}>
+              Average Mood
+            </div>
+            <div style={{ color: "#10b981", fontSize: "40px", fontWeight: "700", marginBottom: "8px" }}>
+              {analytics.averageMoodScore.toFixed(1)}<span style={{ fontSize: "24px", color: "#64748b" }}>/10</span>
+            </div>
+            <div style={{ color: "#64748b", fontSize: "12px" }}>
+              {analytics.averageMoodScore >= 7 ? "Great mood!" : analytics.averageMoodScore >= 5 ? "Balanced" : "Needs attention"}
+            </div>
+          </div>
+
+          <div style={{
+            background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+            padding: "28px",
+            borderRadius: "20px",
+            border: "1px solid #334155",
+            boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)",
+            transition: "transform 0.3s ease, box-shadow 0.3s ease",
+            position: "relative",
+            overflow: "hidden"
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.transform = "translateY(-4px)";
+            e.currentTarget.style.boxShadow = "0 8px 30px rgba(167, 139, 250, 0.2)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.transform = "translateY(0)";
+            e.currentTarget.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.3)";
+          }}
+          >
+            <div style={{ 
+              position: "absolute",
+              top: "-20px",
+              right: "-20px",
+              width: "100px",
+              height: "100px",
+              background: "linear-gradient(135deg, rgba(167, 139, 250, 0.1), transparent)",
+              borderRadius: "50%"
+            }} />
+            <div style={{ color: "#94a3b8", fontSize: "13px", marginBottom: "12px", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.5px" }}>
+              Dominant Mood
+            </div>
+            <div style={{ color: "#a78bfa", fontSize: "32px", fontWeight: "700", marginBottom: "8px", textTransform: "capitalize" }}>
               {Object.entries(analytics.moodDistribution || {})
                 .sort(([, a], [, b]) => b - a)[0]?.[0]?.charAt(0).toUpperCase() + 
                 Object.entries(analytics.moodDistribution || {})
                   .sort(([, a], [, b]) => b - a)[0]?.[0]?.slice(1).replace("-", " ") || "N/A"}
             </div>
+            <div style={{ color: "#64748b", fontSize: "12px" }}>
+              Most frequent mood
+            </div>
           </div>
         </div>
 
-        {/* Charts Grid */}
+        {/* 3D Mood Visualization - Enhanced */}
+        <div style={{
+          background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+          padding: "40px",
+          borderRadius: "24px",
+          border: "1px solid #334155",
+          marginBottom: "40px",
+          boxShadow: "0 8px 32px rgba(0, 0, 0, 0.4)",
+          position: "relative",
+          overflow: "hidden"
+        }}>
+          <div style={{ 
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: "4px",
+            background: "linear-gradient(90deg, #6366f1, #8b5cf6, #a78bfa)"
+          }} />
+          <div style={{ marginBottom: "30px", textAlign: "center" }}>
+            <h2 style={{ 
+              color: "#f1f5f9", 
+              fontSize: "28px", 
+              marginBottom: "8px",
+              fontWeight: 700
+            }}>
+              Interactive 3D Mood Visualization
+            </h2>
+            <p style={{ color: "#94a3b8", fontSize: "14px", margin: 0 }}>
+              Explore your emotional state through an immersive 3D experience
+            </p>
+          </div>
+          <MoodVisualization3D 
+            mood={Object.entries(analytics.moodDistribution || {})
+              .sort(([, a], [, b]) => b - a)[0]?.[0]}
+            moodScore={analytics.averageMoodScore}
+            entries={analytics.moodTrends || []}
+          />
+        </div>
+
+        {/* Achievement System */}
+        <AchievementSystem />
+
+        {/* Charts Grid - Enhanced */}
         <div style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(500px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(550px, 1fr))",
           gap: "30px",
           marginBottom: "40px"
         }}>
           {/* Mood Trends Line Chart */}
           {moodTrendData.length > 0 && (
             <div style={{
-              backgroundColor: "#1e293b",
-              padding: "24px",
-              borderRadius: "16px",
-              border: "1px solid #334155"
+              background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+              padding: "32px",
+              borderRadius: "20px",
+              border: "1px solid #334155",
+              boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)"
             }}>
-              <h3 style={{ color: "#93c5fd", marginBottom: "20px", fontSize: "20px" }}>
-                Mood Trends (Last 30 Days)
+              <h3 style={{ 
+                color: "#f1f5f9", 
+                marginBottom: "24px", 
+                fontSize: "22px",
+                fontWeight: 600,
+                display: "flex",
+                alignItems: "center",
+                gap: "10px"
+              }}>
+                <span style={{ fontSize: "24px" }}>📈</span> Mood Trends (Last 30 Days)
               </h3>
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={moodTrendData}>
@@ -385,13 +521,22 @@ const DashboardPage = () => {
           {/* Mood Distribution Pie Chart */}
           {moodDistributionData.length > 0 && (
             <div style={{
-              backgroundColor: "#1e293b",
-              padding: "24px",
-              borderRadius: "16px",
-              border: "1px solid #334155"
+              background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+              padding: "32px",
+              borderRadius: "20px",
+              border: "1px solid #334155",
+              boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)"
             }}>
-              <h3 style={{ color: "#93c5fd", marginBottom: "20px", fontSize: "20px" }}>
-                Mood Distribution
+              <h3 style={{ 
+                color: "#f1f5f9", 
+                marginBottom: "24px", 
+                fontSize: "22px",
+                fontWeight: 600,
+                display: "flex",
+                alignItems: "center",
+                gap: "10px"
+              }}>
+                <span style={{ fontSize: "24px" }}>🎯</span> Mood Distribution
               </h3>
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
@@ -425,14 +570,23 @@ const DashboardPage = () => {
           {/* Weekly Pattern Bar Chart */}
           {weeklyPatternData.length > 0 && (
             <div style={{
-              backgroundColor: "#1e293b",
-              padding: "24px",
-              borderRadius: "16px",
+              background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+              padding: "32px",
+              borderRadius: "20px",
               border: "1px solid #334155",
-              gridColumn: "1 / -1"
+              gridColumn: "1 / -1",
+              boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)"
             }}>
-              <h3 style={{ color: "#93c5fd", marginBottom: "20px", fontSize: "20px" }}>
-                Journaling Pattern by Day of Week
+              <h3 style={{ 
+                color: "#f1f5f9", 
+                marginBottom: "24px", 
+                fontSize: "22px",
+                fontWeight: 600,
+                display: "flex",
+                alignItems: "center",
+                gap: "10px"
+              }}>
+                <span style={{ fontSize: "24px" }}>📅</span> Journaling Pattern by Day of Week
               </h3>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={weeklyPatternData}>
