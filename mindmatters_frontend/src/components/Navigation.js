@@ -44,9 +44,7 @@ export default function Navigation({ showBackButton = false, backTo = null }) {
           <>
             <Link to="/dashboard" className="nav-link">Dashboard</Link>
             <Link to="/journal" className="nav-link">Journal</Link>
-            <Link to="/goals" className="nav-link">Goals</Link>
             <Link to="/assessment" className="nav-link">Assessment</Link>
-            <Link to="/meditation" className="nav-link">Meditation</Link>
           </>
         )}
         {isAuthenticated ? (
