@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import Navigation from "../components/Navigation";
 
 const MeditationPage = () => {
   const { isAuthenticated } = useAuth();
@@ -112,7 +113,9 @@ const MeditationPage = () => {
   };
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#0f172a", color: "#f1f5f9", padding: "40px 20px" }}>
+    <div style={{ minHeight: "100vh", backgroundColor: "#0f172a", color: "#f1f5f9" }}>
+      <Navigation />
+      <div style={{ padding: "40px 20px" }}>
       <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
         {/* Header */}
         <div style={{ marginBottom: "40px" }}>
@@ -414,9 +417,11 @@ const MeditationPage = () => {
           100% { transform: scale(0.5); }
         }
       `}</style>
+      </div>
     </div>
   );
 };
 
 export default MeditationPage;
+
 

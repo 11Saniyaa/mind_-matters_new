@@ -23,3 +23,4 @@ if ($portCheck) {
     Write-Host "✅ Port 5000 is now free" -ForegroundColor Green
 }
 
+

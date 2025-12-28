@@ -52,3 +52,4 @@ node check-server.js
 - The server must stay running for the frontend to work
 - To stop: Press `Ctrl+C` in the terminal
 
+

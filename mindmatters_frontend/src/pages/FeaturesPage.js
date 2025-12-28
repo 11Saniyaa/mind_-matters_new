@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import Navigation from "../components/Navigation";
 
 export default function FeaturesPage() {
   return (
@@ -77,54 +78,10 @@ export default function FeaturesPage() {
           background-color: #4338ca;
         }
 
-        .navbar {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 20px 60px;
-          background-color: #1e293b;
-          border-bottom: 1px solid #334155;
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-          position: sticky;
-          top: 0;
-          z-index: 999;
-        }
-
-        .logo {
-          font-size: 24px;
-          font-weight: 600;
-          color: #93c5fd;
-          letter-spacing: 1px;
-          text-decoration: none;
-        }
-
-        .nav-links {
-          display: flex;
-          gap: 24px;
-        }
-
-        .nav-link {
-          color: #cbd5e1;
-          text-decoration: none;
-          font-weight: 500;
-          transition: color 0.3s ease;
-        }
-
-        .nav-link:hover {
-          color: #ffffff;
-        }
       `}</style>
 
       <div className="page">
-        <nav className="navbar">
-          <Link to="/" className="logo">MindMatters</Link>
-          <div className="nav-links">
-            <Link to="/" className="nav-link">Home</Link>
-            <Link to="/features" className="nav-link">Features</Link>
-            <Link to="/assessment" className="nav-link">Assessment</Link>
-            <Link to="/journal" className="nav-link">Journal</Link>
-          </div>
-        </nav>
+        <Navigation />
         <h1 className="title">Explore MindMatters Features</h1>
         <div className="features-container">
           {/* Assessment Feature */}

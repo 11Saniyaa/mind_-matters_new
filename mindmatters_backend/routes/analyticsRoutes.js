@@ -141,3 +141,4 @@ function generateInsights(entries, moodDistribution, averageMoodScore) {
 
 export default router;
 
+

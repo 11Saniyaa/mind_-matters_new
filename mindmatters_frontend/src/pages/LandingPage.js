@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import Navigation from "../components/Navigation";
 
 const cubeFaces = [
   { label: "Peace", quote: "Your mental health is a priority." },
@@ -57,41 +58,6 @@ export default function LandingPage() {
           min-height: 100vh;
         }
 
-        .navbar {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 20px 60px;
-          background-color: #1e293b;
-          border-bottom: 1px solid #334155;
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-          position: sticky;
-          top: 0;
-          z-index: 999;
-        }
-
-        .logo {
-          font-size: 24px;
-          font-weight: 600;
-          color: #93c5fd;
-          letter-spacing: 1px;
-        }
-
-        .nav-links {
-          display: flex;
-          gap: 24px;
-        }
-
-        .nav-link {
-          color: #cbd5e1;
-          text-decoration: none;
-          font-weight: 500;
-          transition: color 0.3s ease;
-        }
-
-        .nav-link:hover {
-          color: #ffffff;
-        }
 
         .hero {
           display: flex;
@@ -261,43 +227,7 @@ export default function LandingPage() {
       `}</style>
 
       <div className="page">
-        <nav className="navbar">
-          <Link to="/" className="logo">MindMatters</Link>
-          <div className="nav-links">
-            <Link to="/" className="nav-link">Home</Link>
-            <Link to="/features" className="nav-link">Features</Link>
-            {isAuthenticated && (
-              <>
-                <Link to="/dashboard" className="nav-link">Dashboard</Link>
-                <Link to="/goals" className="nav-link">Goals</Link>
-                <Link to="/meditation" className="nav-link">Meditation</Link>
-                <Link to="/assessment" className="nav-link">Assessment</Link>
-                <Link to="/journal" className="nav-link">Journal</Link>
-              </>
-            )}
-            {isAuthenticated ? (
-              <>
-                <span className="nav-link" style={{ color: "#93c5fd" }}>
-                  {user?.name}
-                </span>
-                <button
-                  onClick={handleLogout}
-                  className="nav-link"
-                  style={{
-                    background: "none",
-                    border: "none",
-                    cursor: "pointer",
-                    fontFamily: "inherit",
-                  }}
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <Link to="/login" className="nav-link">Login</Link>
-            )}
-          </div>
-        </nav>
+        <Navigation />
 
         <div className="hero">
           <div className="hero-text">

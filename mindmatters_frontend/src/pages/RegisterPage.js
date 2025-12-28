@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import API_BASE_URL from "../config/api";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -29,7 +30,7 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/auth/register", {
+      const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -44,7 +45,7 @@ export default function RegisterPage() {
       } catch (parseError) {
         // If JSON parsing fails, server might be down
         if (!response.ok) {
-          throw new Error(`Server error: ${response.status}. Make sure backend server is running on port 5000.`);
+          throw new Error(`Server error: ${response.status}. Make sure backend server is running.`);
         }
         throw new Error("Invalid response from server");
       }
@@ -61,7 +62,7 @@ export default function RegisterPage() {
     } catch (err) {
       // Better error messages
       if (err.message.includes("Failed to fetch") || err.message.includes("NetworkError")) {
-        setError("Cannot connect to server. Please make sure the backend server is running on port 5000.");
+        setError("Cannot connect to server. Please make sure the backend server is running.");
       } else {
         setError(err.message || "Registration failed. Please try again.");
       }

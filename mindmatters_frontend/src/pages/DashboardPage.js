@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import API_BASE_URL from "../config/api";
+import Navigation from "../components/Navigation";
 import {
   LineChart,
   Line,
@@ -35,7 +37,7 @@ const DashboardPage = () => {
   const fetchAnalytics = async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://localhost:5000/api/analytics/mood", {
+      const response = await fetch(`${API_BASE_URL}/api/analytics/mood`, {
         headers: getAuthHeaders(),
       });
 
@@ -60,7 +62,7 @@ const DashboardPage = () => {
 
   const handleDownloadPDF = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/report/pdf", {
+      const response = await fetch(`${API_BASE_URL}/api/report/pdf`, {
         headers: getAuthHeaders(),
       });
 
@@ -237,7 +239,9 @@ const DashboardPage = () => {
   }
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#0f172a", color: "#f1f5f9", padding: "40px 20px" }}>
+    <div style={{ minHeight: "100vh", backgroundColor: "#0f172a", color: "#f1f5f9" }}>
+      <Navigation />
+      <div style={{ padding: "40px 20px" }}>
       <style>{`
         body, html {
           margin: 0;
@@ -512,6 +516,7 @@ const DashboardPage = () => {
             🧠 Take Assessment
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

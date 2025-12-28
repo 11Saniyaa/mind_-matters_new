@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import API_BASE_URL from "../config/api";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -16,7 +17,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/auth/login", {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -24,10 +25,20 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
 
-      const data = await response.json();
+      // Check if response is ok before parsing JSON
+      let data;
+      try {
+        data = await response.json();
+      } catch (parseError) {
+        // If JSON parsing fails, server might be down
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}. Make sure backend server is running.`);
+        }
+        throw new Error("Invalid response from server");
+      }
 
       if (!response.ok) {
-        throw new Error(data.message || "Login failed");
+        throw new Error(data.message || `Login failed: ${response.status}`);
       }
 
       // Store token and user info using AuthContext
@@ -36,7 +47,13 @@ export default function LoginPage() {
       // Redirect to journal page (main feature)
       navigate("/journal");
     } catch (err) {
-      setError(err.message);
+      // Better error messages
+      if (err.message.includes("Failed to fetch") || err.message.includes("NetworkError")) {
+        setError("Cannot connect to server. Please make sure the backend server is running.");
+      } else {
+        setError(err.message || "Login failed. Please try again.");
+      }
+      console.error("Login error:", err);
     } finally {
       setLoading(false);
     }

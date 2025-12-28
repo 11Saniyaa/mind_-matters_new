@@ -2,6 +2,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import API_BASE_URL from "../config/api";
+import Navigation from "../components/Navigation";
 
 const JournalPage = () => {
   const { isAuthenticated, getAuthHeaders, user } = useAuth();
@@ -42,7 +44,7 @@ const JournalPage = () => {
   const fetchEntries = async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://localhost:5000/api/journal", {
+      const response = await fetch(`${API_BASE_URL}/api/journal`, {
         headers: getAuthHeaders(),
       });
 
@@ -142,14 +144,14 @@ const JournalPage = () => {
       let response;
       if (isEditing) {
         // Update existing entry
-        response = await fetch(`http://localhost:5000/api/journal/${editingId}`, {
+        response = await fetch(`${API_BASE_URL}/api/journal/${editingId}`, {
           method: "PUT",
           headers: getAuthHeaders(),
           body: JSON.stringify(entryData),
         });
       } else {
         // Create new entry
-        response = await fetch("http://localhost:5000/api/journal", {
+        response = await fetch(`${API_BASE_URL}/api/journal`, {
           method: "POST",
           headers: getAuthHeaders(),
           body: JSON.stringify(entryData),
@@ -208,7 +210,7 @@ const JournalPage = () => {
     }
 
     try {
-      const response = await fetch(`http://localhost:5000/api/journal/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/journal/${id}`, {
         method: "DELETE",
         headers: getAuthHeaders(),
       });
@@ -261,6 +263,7 @@ const JournalPage = () => {
 
   return (
     <div className="journal">
+      <Navigation />
       <style>{`
         @keyframes float {
           0% { transform: translateY(0); }

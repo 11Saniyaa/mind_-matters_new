@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import API_BASE_URL from "../config/api";
+import Navigation from "../components/Navigation";
 
 const GoalsPage = () => {
   const { isAuthenticated, getAuthHeaders, user } = useAuth();
@@ -30,7 +32,7 @@ const GoalsPage = () => {
   const fetchGoals = async () => {
     try {
       setLoading(true);
-      const response = await fetch("http://localhost:5000/api/goals", {
+      const response = await fetch(`${API_BASE_URL}/api/goals`, {
         headers: getAuthHeaders(),
       });
 
@@ -50,7 +52,7 @@ const GoalsPage = () => {
 
   const fetchStats = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/goals/stats", {
+      const response = await fetch(`${API_BASE_URL}/api/goals/stats`, {
         headers: getAuthHeaders(),
       });
       if (response.ok) {
@@ -66,8 +68,8 @@ const GoalsPage = () => {
     e.preventDefault();
     try {
       const url = editingGoal
-        ? `http://localhost:5000/api/goals/${editingGoal.id}`
-        : "http://localhost:5000/api/goals";
+        ? `${API_BASE_URL}/api/goals/${editingGoal.id}`
+        : `${API_BASE_URL}/api/goals`;
       const method = editingGoal ? "PUT" : "POST";
 
       const response = await fetch(url, {
@@ -98,7 +100,7 @@ const GoalsPage = () => {
     if (!window.confirm("Are you sure you want to delete this goal?")) return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/goals/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/goals/${id}`, {
         method: "DELETE",
         headers: getAuthHeaders(),
       });
@@ -114,7 +116,7 @@ const GoalsPage = () => {
 
   const handleUpdateProgress = async (goal, newValue) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/goals/${goal.id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/goals/${goal.id}`, {
         method: "PUT",
         headers: getAuthHeaders(),
         body: JSON.stringify({
@@ -183,7 +185,9 @@ const GoalsPage = () => {
   }
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#0f172a", color: "#f1f5f9", padding: "40px 20px" }}>
+    <div style={{ minHeight: "100vh", backgroundColor: "#0f172a", color: "#f1f5f9" }}>
+      <Navigation />
+      <div style={{ padding: "40px 20px" }}>
       <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
         {/* Header */}
         <div style={{ marginBottom: "40px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -532,9 +536,11 @@ const GoalsPage = () => {
           </div>
         )}
       </div>
+      </div>
     </div>
   );
 };
 
 export default GoalsPage;
+
 

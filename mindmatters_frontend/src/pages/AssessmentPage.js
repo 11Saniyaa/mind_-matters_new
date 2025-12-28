@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import API_BASE_URL from "../config/api";
+import Navigation from "../components/Navigation";
 
 const questions = [
   "I feel mentally exhausted at the end of the day.",
@@ -56,7 +58,7 @@ export default function AssessmentPage() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/assessment", {
+      const response = await fetch(`${API_BASE_URL}/api/assessment`, {
         method: "POST",
         headers: getAuthHeaders(),
         body: JSON.stringify({ score: totalScore })
@@ -231,6 +233,8 @@ export default function AssessmentPage() {
         }
       `}</style>
 
+      <Navigation showBackButton={true} backTo="/dashboard" />
+      
       <div className="bubble bubble1"></div>
       <div className="bubble bubble2"></div>
       <div className="bubble bubble3"></div>

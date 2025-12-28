@@ -68,17 +68,21 @@ router.post("/login", async (req, res) => {
     // Find user with password
     const user = await User.findByEmail(email);
     if (!user) {
+      console.log(`Login attempt failed: User not found for email: ${email}`);
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
     // Check password
     const isPasswordValid = await User.comparePassword(password, user.password);
     if (!isPasswordValid) {
+      console.log(`Login attempt failed: Invalid password for email: ${email}`);
       return res.status(401).json({ message: "Invalid email or password" });
     }
 
     // Generate token
     const token = generateToken(user.id);
+
+    console.log(`Login successful for user: ${user.email} (ID: ${user.id})`);
 
     res.json({
       message: "Login successful",
@@ -90,6 +94,7 @@ router.post("/login", async (req, res) => {
       },
     });
   } catch (error) {
+    console.error("Login error:", error);
     res.status(500).json({ message: error.message });
   }
 });
