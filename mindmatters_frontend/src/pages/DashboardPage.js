@@ -207,18 +207,17 @@ const DashboardPage = () => {
         padding: "40px 20px"
       }}>
         <div style={{ maxWidth: "1200px", margin: "0 auto" }}>
-          <h1 style={{ color: "#93c5fd", marginBottom: "20px" }}>📊 Mood Analytics Dashboard</h1>
+          <h1 style={{ color: "#93c5fd", marginBottom: "20px", fontSize: "32px" }}>Mood Analytics Dashboard</h1>
           <div style={{
             backgroundColor: "#1e293b",
             padding: "40px",
             borderRadius: "16px",
             textAlign: "center"
           }}>
-            <div style={{ fontSize: "64px", marginBottom: "20px" }}>📝</div>
-            <h2 style={{ color: "#cbd5e1", marginBottom: "10px" }}>No Data Yet</h2>
-            <p style={{ color: "#94a3b8", marginBottom: "30px" }}>
-              Start journaling to see your mood analytics and insights!
-            </p>
+          <h2 style={{ color: "#cbd5e1", marginBottom: "10px", fontSize: "24px" }}>No Data Yet</h2>
+          <p style={{ color: "#94a3b8", marginBottom: "30px", fontSize: "16px" }}>
+            Start journaling to see your mood analytics and insights
+          </p>
             <button
               onClick={() => navigate("/journal")}
               style={{
@@ -283,12 +282,9 @@ const DashboardPage = () => {
               borderRadius: "12px",
               color: "white",
               fontWeight: 600,
-              fontSize: "14px",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px"
+              fontSize: "14px"
             }}>
-              📊 {analytics.totalEntries} Total Entries
+              {analytics.totalEntries} Total Entries
             </div>
           </div>
         </div>
@@ -489,7 +485,7 @@ const DashboardPage = () => {
                 alignItems: "center",
                 gap: "10px"
               }}>
-                <span style={{ fontSize: "24px" }}>📈</span> Mood Trends (Last 30 Days)
+                Mood Trends (Last 30 Days)
               </h3>
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={moodTrendData}>
@@ -536,7 +532,7 @@ const DashboardPage = () => {
                 alignItems: "center",
                 gap: "10px"
               }}>
-                <span style={{ fontSize: "24px" }}>🎯</span> Mood Distribution
+                Mood Distribution
               </h3>
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
@@ -586,7 +582,7 @@ const DashboardPage = () => {
                 alignItems: "center",
                 gap: "10px"
               }}>
-                <span style={{ fontSize: "24px" }}>📅</span> Journaling Pattern by Day of Week
+                Journaling Pattern by Day of Week
               </h3>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={weeklyPatternData}>
@@ -618,7 +614,7 @@ const DashboardPage = () => {
             marginBottom: "40px"
           }}>
             <h3 style={{ color: "#93c5fd", marginBottom: "20px", fontSize: "24px" }}>
-              💡 Insights & Recommendations
+              Insights & Recommendations
             </h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               {analytics.insights.map((insight, index) => (

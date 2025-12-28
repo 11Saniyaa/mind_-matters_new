@@ -18,9 +18,9 @@ const questions = [
 ];
 
 const options = [
-  { label: "Rarely", value: 1, icon: "😌" },
-  { label: "Sometimes", value: 2, icon: "😐" },
-  { label: "Often", value: 3, icon: "😟" },
+  { label: "Rarely", value: 1 },
+  { label: "Sometimes", value: 2 },
+  { label: "Often", value: 3 },
 ];
 
 export default function AssessmentPage() {
@@ -242,7 +242,7 @@ export default function AssessmentPage() {
                       key={option.label}
                       onClick={() => handleAnswer(index, option.value)}
                       style={{
-                        padding: "16px 12px",
+                        padding: "14px 16px",
                         borderRadius: "12px",
                         border: isSelected ? "2px solid #6366f1" : "1px solid #475569",
                         background: isSelected 
@@ -253,10 +253,7 @@ export default function AssessmentPage() {
                         transition: "all 0.3s ease",
                         fontWeight: isSelected ? 600 : 500,
                         fontSize: "15px",
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: "8px",
+                        textAlign: "center",
                         boxShadow: isSelected ? "0 4px 12px rgba(99, 102, 241, 0.3)" : "none"
                       }}
                       onMouseEnter={(e) => {
@@ -272,8 +269,7 @@ export default function AssessmentPage() {
                         }
                       }}
                     >
-                      <span style={{ fontSize: "24px" }}>{option.icon}</span>
-                      <span>{option.label}</span>
+                      {option.label}
                     </button>
                   );
                 })}
@@ -318,11 +314,11 @@ export default function AssessmentPage() {
           }}
         >
           {loading ? (
-            <>⏳ Submitting Assessment...</>
+            <>Submitting Assessment...</>
           ) : answeredCount < questions.length ? (
             <>Complete all questions to submit ({questions.length - answeredCount} remaining)</>
           ) : (
-            <>✓ Submit Assessment</>
+            <>Submit Assessment</>
           )}
         </button>
 
@@ -336,7 +332,7 @@ export default function AssessmentPage() {
           textAlign: "center"
         }}>
           <p style={{ color: "#94a3b8", fontSize: "13px", margin: 0, lineHeight: "1.6" }}>
-            💡 <strong style={{ color: "#93c5fd" }}>Tip:</strong> Answer based on how you've felt over the past 2 weeks. 
+            <strong style={{ color: "#93c5fd" }}>Tip:</strong> Answer based on how you've felt over the past 2 weeks. 
             There are no right or wrong answers - be honest for the most accurate results.
           </p>
         </div>

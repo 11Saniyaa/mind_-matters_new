@@ -1,37 +1,91 @@
-import React, { Suspense, useMemo } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Text, Grid } from '@react-three/drei';
+import React, { Suspense, useMemo, useState } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { OrbitControls, Text, Grid, Html } from '@react-three/drei';
 import * as THREE from 'three';
 
-// 3D Bar component
-const Bar3D = ({ position, height, color, date, score }) => {
+// 3D Bar component with hover interaction
+const Bar3D = ({ position, height, color, date, score, mood, onHover, isHovered }) => {
+  const meshRef = React.useRef();
+  
+  useFrame(() => {
+    if (meshRef.current && isHovered) {
+      meshRef.current.scale.setScalar(1.1);
+    } else if (meshRef.current) {
+      meshRef.current.scale.setScalar(1);
+    }
+  });
+
   return (
-    <group position={position}>
-      <mesh position={[0, height / 2, 0]} castShadow receiveShadow>
+    <group 
+      position={position}
+      onPointerEnter={() => onHover(true)}
+      onPointerLeave={() => onHover(false)}
+    >
+      {/* Main bar */}
+      <mesh ref={meshRef} position={[0, height / 2, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.8, height, 0.8]} />
         <meshStandardMaterial 
           color={color} 
-          metalness={0.8}
-          roughness={0.2}
-          emissive={color}
-          emissiveIntensity={0.3}
+          metalness={0.7}
+          roughness={0.3}
+          emissive={isHovered ? color : '#000000'}
+          emissiveIntensity={isHovered ? 0.5 : 0.2}
         />
       </mesh>
-      {/* Glow effect */}
-      <mesh position={[0, height / 2, 0]}>
-        <boxGeometry args={[0.85, height + 0.1, 0.85]} />
-        <meshBasicMaterial 
-          color={color} 
-          transparent 
-          opacity={0.2}
-        />
+      
+      {/* Base platform */}
+      <mesh position={[0, 0, 0]} receiveShadow>
+        <boxGeometry args={[1, 0.1, 1]} />
+        <meshStandardMaterial color="#334155" />
       </mesh>
+      
+      {/* Date label on base */}
+      {isHovered && (
+        <Html position={[0, -0.5, 0]} center>
+          <div style={{
+            background: 'rgba(15, 23, 42, 0.95)',
+            padding: '6px 10px',
+            borderRadius: '6px',
+            border: '1px solid rgba(99, 102, 241, 0.3)',
+            color: '#cbd5e1',
+            fontSize: '11px',
+            whiteSpace: 'nowrap',
+            pointerEvents: 'none'
+          }}>
+            {date}<br />
+            Score: {score} | {mood}
+          </div>
+        </Html>
+      )}
     </group>
+  );
+};
+
+// Trend line connecting bars
+const TrendLine = ({ points, color }) => {
+  const geometry = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    const positions = new Float32Array(points.length * 3);
+    points.forEach((point, i) => {
+      positions[i * 3] = point.x;
+      positions[i * 3 + 1] = point.y;
+      positions[i * 3 + 2] = point.z;
+    });
+    g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    return g;
+  }, [points]);
+
+  return (
+    <line geometry={geometry}>
+      <lineBasicMaterial color={color} linewidth={2} opacity={0.6} transparent />
+    </line>
   );
 };
 
 // 3D Mood Timeline Visualization
 const MoodTimeline3D = ({ entries = [] }) => {
+  const [hoveredIndex, setHoveredIndex] = useState(null);
+  
   // Process last 14 days of data
   const processedData = useMemo(() => {
     if (!entries || entries.length === 0) return [];
@@ -65,6 +119,20 @@ const MoodTimeline3D = ({ entries = [] }) => {
     });
   }, [entries]);
 
+  // Calculate trend line points
+  const trendPoints = useMemo(() => {
+    return processedData.map((data, index) => ({
+      x: data.x,
+      y: data.height + 0.5,
+      z: 0
+    }));
+  }, [processedData]);
+
+  // Calculate average trend
+  const avgHeight = processedData.length > 0
+    ? processedData.reduce((sum, d) => sum + d.height, 0) / processedData.length
+    : 0;
+
   return (
     <group>
       {/* Grid floor */}
@@ -79,6 +147,19 @@ const MoodTimeline3D = ({ entries = [] }) => {
         position={[0, 0, 0]}
       />
       
+      {/* Average trend line */}
+      {processedData.length > 1 && (
+        <mesh position={[0, avgHeight + 0.5, 0]}>
+          <boxGeometry args={[20, 0.05, 0.05]} />
+          <meshBasicMaterial color="#6366f1" opacity={0.3} transparent />
+        </mesh>
+      )}
+      
+      {/* Trend line connecting bar tops */}
+      {processedData.length > 1 && (
+        <TrendLine points={trendPoints} color="#6366f1" />
+      )}
+      
       {/* Bars */}
       {processedData.map((data, index) => (
         <Bar3D
@@ -88,7 +169,24 @@ const MoodTimeline3D = ({ entries = [] }) => {
           color={data.color}
           date={data.date}
           score={data.score}
+          mood={data.mood}
+          onHover={(hovered) => setHoveredIndex(hovered ? index : null)}
+          isHovered={hoveredIndex === index}
         />
+      ))}
+      
+      {/* Y-axis labels */}
+      {[0, 1, 2, 3].map((value) => (
+        <Text
+          key={value}
+          position={[-9, value, 0]}
+          fontSize={0.25}
+          color="#64748b"
+          anchorX="right"
+          anchorY="middle"
+        >
+          {(value / 3 * 10).toFixed(0)}
+        </Text>
       ))}
       
       {/* Y-axis label */}
@@ -100,7 +198,7 @@ const MoodTimeline3D = ({ entries = [] }) => {
         anchorY="middle"
         rotation={[-Math.PI / 2, 0, 0]}
       >
-        Mood Score (0-10)
+        Mood Score
       </Text>
     </group>
   );
@@ -123,6 +221,18 @@ const MoodVisualization3D = ({ mood, moodScore, entries = [] }) => {
   const mostCommonMood = Object.entries(moodCounts)
     .sort(([, a], [, b]) => b - a)[0]?.[0] || mood || 'neutral';
 
+  // Calculate trend (improving/declining)
+  const trend = useMemo(() => {
+    if (entries.length < 2) return null;
+    const recent = entries.slice(-7);
+    const older = entries.slice(0, Math.min(7, entries.length - 7));
+    if (older.length === 0) return null;
+    
+    const recentAvg = recent.reduce((sum, e) => sum + (e.score || e.moodScore || 5), 0) / recent.length;
+    const olderAvg = older.reduce((sum, e) => sum + (e.score || e.moodScore || 5), 0) / older.length;
+    return recentAvg - olderAvg;
+  }, [entries]);
+
   return (
     <div style={{ 
       width: '100%', 
@@ -144,38 +254,52 @@ const MoodVisualization3D = ({ mood, moodScore, entries = [] }) => {
         padding: '20px 24px',
         borderRadius: '12px',
         border: '1px solid rgba(99, 102, 241, 0.3)',
-        minWidth: '200px',
+        minWidth: '220px',
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)'
       }}>
         <div style={{ 
           color: '#93c5fd', 
           fontSize: '12px', 
           fontWeight: 600, 
-          marginBottom: '12px',
+          marginBottom: '16px',
           textTransform: 'uppercase',
-          letterSpacing: '1px'
+          letterSpacing: '1px',
+          borderBottom: '1px solid #334155',
+          paddingBottom: '12px'
         }}>
           Mood Analytics
         </div>
         <div style={{ marginBottom: '16px' }}>
-          <div style={{ color: '#64748b', fontSize: '11px', marginBottom: '4px' }}>Average Score</div>
-          <div style={{ color: '#f1f5f9', fontSize: '28px', fontWeight: 700 }}>
-            {avgMoodScore.toFixed(1)}<span style={{ fontSize: '16px', color: '#64748b' }}>/10</span>
+          <div style={{ color: '#64748b', fontSize: '11px', marginBottom: '6px', fontWeight: 500 }}>Average Score</div>
+          <div style={{ color: '#f1f5f9', fontSize: '32px', fontWeight: 700, lineHeight: 1 }}>
+            {avgMoodScore.toFixed(1)}<span style={{ fontSize: '18px', color: '#64748b', fontWeight: 400 }}>/10</span>
           </div>
         </div>
         <div style={{ marginBottom: '16px' }}>
-          <div style={{ color: '#64748b', fontSize: '11px', marginBottom: '4px' }}>Dominant Mood</div>
+          <div style={{ color: '#64748b', fontSize: '11px', marginBottom: '6px', fontWeight: 500 }}>Dominant Mood</div>
           <div style={{ 
             color: '#93c5fd', 
-            fontSize: '18px', 
+            fontSize: '16px', 
             fontWeight: 600,
             textTransform: 'capitalize'
           }}>
             {mostCommonMood}
           </div>
         </div>
+        {trend !== null && (
+          <div style={{ marginBottom: '16px' }}>
+            <div style={{ color: '#64748b', fontSize: '11px', marginBottom: '6px', fontWeight: 500 }}>Trend</div>
+            <div style={{ 
+              color: trend > 0 ? '#10b981' : trend < 0 ? '#ef4444' : '#94a3b8',
+              fontSize: '14px',
+              fontWeight: 600
+            }}>
+              {trend > 0 ? '↗ Improving' : trend < 0 ? '↘ Declining' : '→ Stable'}
+            </div>
+          </div>
+        )}
         <div>
-          <div style={{ color: '#64748b', fontSize: '11px', marginBottom: '4px' }}>Data Points</div>
+          <div style={{ color: '#64748b', fontSize: '11px', marginBottom: '6px', fontWeight: 500 }}>Data Points</div>
           <div style={{ color: '#cbd5e1', fontSize: '16px', fontWeight: 600 }}>
             {entries.length} entries
           </div>
@@ -292,9 +416,9 @@ const MoodVisualization3D = ({ mood, moodScore, entries = [] }) => {
         textAlign: 'center',
         boxShadow: '0 4px 16px rgba(0, 0, 0, 0.3)'
       }}>
-        <span style={{ marginRight: '12px' }}>🖱️ Drag to rotate</span>
-        <span style={{ marginRight: '12px' }}>🔍 Scroll to zoom</span>
-        <span>📊 Last 14 days of mood data</span>
+        <span style={{ marginRight: '16px' }}>Drag to rotate</span>
+        <span style={{ marginRight: '16px' }}>Scroll to zoom</span>
+        <span>Hover bars for details</span>
       </div>
     </div>
   );
