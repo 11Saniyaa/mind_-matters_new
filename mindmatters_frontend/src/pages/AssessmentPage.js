@@ -18,16 +18,17 @@ const questions = [
 ];
 
 const options = [
-  { label: "Rarely", value: 1 },
-  { label: "Sometimes", value: 2 },
-  { label: "Often", value: 3 },
+  { label: "Rarely", value: 1, icon: "😌" },
+  { label: "Sometimes", value: 2, icon: "😐" },
+  { label: "Often", value: 3, icon: "😟" },
 ];
 
 export default function AssessmentPage() {
-  const { isAuthenticated, user, getAuthHeaders, navigate: authNavigate } = useAuth();
+  const { isAuthenticated, user, getAuthHeaders } = useAuth();
   const navigate = useNavigate();
   const [answers, setAnswers] = useState(Array(10).fill(null));
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -40,22 +41,23 @@ export default function AssessmentPage() {
     const updated = [...answers];
     updated[index] = value;
     setAnswers(updated);
+    setError(""); // Clear error when user answers
   };
 
   const handleSubmit = async () => {
     if (answers.includes(null)) {
-      alert("Please complete all questions.");
+      setError("Please answer all questions before submitting.");
       return;
     }
 
     if (!isAuthenticated || !user) {
-      alert("Please login to take the assessment.");
       navigate("/login");
       return;
     }
 
     const totalScore = answers.reduce((a, b) => a + b, 0);
     setLoading(true);
+    setError("");
 
     try {
       const response = await fetch(`${API_BASE_URL}/api/assessment`, {
@@ -77,201 +79,267 @@ export default function AssessmentPage() {
         state: { name: user.name, email: user.email, score: totalScore }
       });
     } catch (err) {
-      alert("Error submitting: " + err.message);
+      setError("Failed to submit assessment. Please try again.");
+      console.error("Assessment error:", err);
     } finally {
       setLoading(false);
     }
   };
 
+  const answeredCount = answers.filter(a => a !== null).length;
+  const progress = (answeredCount / questions.length) * 100;
+
   return (
-    <div className="assessment">
-      <style>{`
-        @keyframes float {
-          0% { transform: translateY(0); }
-          50% { transform: translateY(-20px); }
-          100% { transform: translateY(0); }
-        }
-
-        @keyframes fadeInUp {
-          from { transform: translateY(40px); opacity: 0; }
-          to { transform: translateY(0); opacity: 1; }
-        }
-
-        @keyframes pulseGlow {
-          0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.3); }
-          70% { box-shadow: 0 0 0 30px rgba(99, 102, 241, 0); }
-          100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
-        }
-
-        .assessment {
-          position: relative;
-          min-height: 100vh;
-          padding: 60px 20px;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          background: linear-gradient(to bottom right, #0f172a, #1e293b);
-          overflow: hidden;
-          font-family: 'Segoe UI', sans-serif;
-          color: #e2e8f0;
-        }
-
-        .bubble {
-          position: absolute;
-          border-radius: 50%;
-          opacity: 0.2;
-          background: #6366f1;
-          animation: float 6s ease-in-out infinite;
-        }
-
-        .bubble1 { width: 100px; height: 100px; top: 10%; left: 15%; }
-        .bubble2 { width: 80px; height: 80px; top: 70%; left: 75%; animation-delay: 2s; }
-        .bubble3 { width: 60px; height: 60px; top: 40%; left: 50%; animation-delay: 4s; }
-
-        .form-box {
-          width: 100%;
-          max-width: 800px;
-          background: #1e293b;
-          padding: 40px;
-          border-radius: 16px;
-          box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
-          animation: fadeInUp 1s ease forwards, pulseGlow 3s infinite;
-          z-index: 2;
-        }
-
-        .form-header {
-          text-align: center;
-          font-size: 32px;
-          color: #93c5fd;
-          font-weight: bold;
-          margin-bottom: 30px;
-        }
-
-        .input-group {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-          margin-bottom: 32px;
-        }
-
-        input {
-          padding: 12px 16px;
-          font-size: 16px;
-          border-radius: 10px;
-          border: none;
-          background-color: #334155;
-          color: #e2e8f0;
-        }
-
-        .question-card {
-          background: #334155;
-          border-radius: 12px;
-          padding: 20px;
-          margin-bottom: 20px;
-          transition: transform 0.3s ease, box-shadow 0.3s ease;
-          animation: fadeInUp 0.5s ease forwards;
-        }
-
-        .question-card:hover {
-          transform: scale(1.015);
-          box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
-        }
-
-        .question-text {
-          font-weight: 600;
-          margin-bottom: 15px;
-        }
-
-        .option-buttons {
-          display: flex;
-          gap: 12px;
-        }
-
-        .option {
-          flex: 1;
-          padding: 10px 14px;
-          border-radius: 8px;
-          background-color: #475569;
-          color: #f1f5f9;
-          border: none;
-          cursor: pointer;
-          transition: background 0.3s ease;
-          font-weight: 500;
-        }
-
-        .option:hover {
-          background-color: #6366f1;
-        }
-
-        .selected {
-          background-color: #4f46e5;
-          color: white;
-        }
-
-        .submit-btn {
-          margin-top: 30px;
-          width: 100%;
-          padding: 16px;
-          font-size: 18px;
-          font-weight: bold;
-          background-color: #6366f1;
-          color: white;
-          border: none;
-          border-radius: 12px;
-          cursor: pointer;
-          transition: background 0.3s ease;
-        }
-
-        .submit-btn:hover {
-          background-color: #4f46e5;
-        }
-
-        @media (max-width: 600px) {
-          .option-buttons {
-            flex-direction: column;
-          }
-        }
-      `}</style>
-
+    <div style={{ minHeight: "100vh", backgroundColor: "#0f172a", color: "#f1f5f9" }}>
       <Navigation showBackButton={true} backTo="/dashboard" />
       
-      <div className="bubble bubble1"></div>
-      <div className="bubble bubble2"></div>
-      <div className="bubble bubble3"></div>
+      <div style={{ padding: "40px 20px", maxWidth: "900px", margin: "0 auto" }}>
+        {/* Professional Header */}
+        <div style={{ 
+          marginBottom: "40px",
+          textAlign: "center"
+        }}>
+          <h1 style={{ 
+            color: "#f1f5f9", 
+            fontSize: "42px", 
+            marginBottom: "12px",
+            fontWeight: "700",
+            background: "linear-gradient(135deg, #93c5fd 0%, #6366f1 100%)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            backgroundClip: "text"
+          }}>
+            Mental Health Assessment
+          </h1>
+          <p style={{ color: "#94a3b8", fontSize: "16px", marginBottom: "8px" }}>
+            Welcome, <span style={{ color: "#93c5fd", fontWeight: 600 }}>{user?.name}</span>
+          </p>
+          <p style={{ color: "#64748b", fontSize: "14px", margin: 0 }}>
+            Please answer all questions honestly. Your responses help us understand your mental well-being.
+          </p>
+        </div>
 
-      <div className="form-box">
-        <div className="form-header">Mental Health Self-Assessment</div>
-        {user && (
-          <div style={{ textAlign: "center", color: "#cbd5e1", marginBottom: "20px" }}>
-            <p>Welcome, <strong>{user.name}</strong>!</p>
-            <p style={{ fontSize: "14px" }}>Please answer all questions honestly.</p>
+        {/* Progress Bar */}
+        <div style={{
+          background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+          padding: "24px",
+          borderRadius: "16px",
+          border: "1px solid #334155",
+          marginBottom: "30px",
+          boxShadow: "0 4px 20px rgba(0, 0, 0, 0.3)"
+        }}>
+          <div style={{ 
+            display: "flex", 
+            justifyContent: "space-between", 
+            alignItems: "center",
+            marginBottom: "12px"
+          }}>
+            <span style={{ color: "#cbd5e1", fontSize: "14px", fontWeight: 600 }}>
+              Progress
+            </span>
+            <span style={{ color: "#93c5fd", fontSize: "14px", fontWeight: 600 }}>
+              {answeredCount} / {questions.length} answered
+            </span>
+          </div>
+          <div style={{
+            width: "100%",
+            height: "10px",
+            background: "#334155",
+            borderRadius: "5px",
+            overflow: "hidden"
+          }}>
+            <div style={{
+              width: `${progress}%`,
+              height: "100%",
+              background: "linear-gradient(90deg, #6366f1, #8b5cf6)",
+              borderRadius: "5px",
+              transition: "width 0.3s ease",
+              boxShadow: "0 0 10px rgba(99, 102, 241, 0.5)"
+            }} />
+          </div>
+        </div>
+
+        {/* Error Message */}
+        {error && (
+          <div style={{
+            background: "rgba(239, 68, 68, 0.1)",
+            border: "1px solid rgba(239, 68, 68, 0.3)",
+            color: "#fca5a5",
+            padding: "16px 20px",
+            borderRadius: "12px",
+            marginBottom: "30px",
+            fontSize: "14px",
+            fontWeight: 500
+          }}>
+            ⚠️ {error}
           </div>
         )}
 
-        {questions.map((question, index) => (
-          <div className="question-card" key={index}>
-            <div className="question-text">
-              {index + 1}. {question}
+        {/* Questions Container */}
+        <div style={{
+          background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+          padding: "40px",
+          borderRadius: "24px",
+          border: "1px solid #334155",
+          boxShadow: "0 8px 32px rgba(0, 0, 0, 0.4)",
+          marginBottom: "30px"
+        }}>
+          {questions.map((question, index) => (
+            <div 
+              key={index}
+              style={{
+                background: "#1e293b",
+                padding: "28px",
+                borderRadius: "16px",
+                border: answers[index] ? "2px solid #6366f1" : "1px solid #334155",
+                marginBottom: "24px",
+                transition: "all 0.3s ease",
+                boxShadow: answers[index] ? "0 4px 20px rgba(99, 102, 241, 0.2)" : "none"
+              }}
+            >
+              <div style={{ 
+                display: "flex", 
+                alignItems: "flex-start", 
+                gap: "12px",
+                marginBottom: "20px"
+              }}>
+                <div style={{
+                  minWidth: "32px",
+                  height: "32px",
+                  borderRadius: "8px",
+                  background: answers[index] 
+                    ? "linear-gradient(135deg, #6366f1, #8b5cf6)" 
+                    : "#334155",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "#f1f5f9",
+                  fontWeight: 700,
+                  fontSize: "14px"
+                }}>
+                  {index + 1}
+                </div>
+                <div style={{ 
+                  color: "#f1f5f9", 
+                  fontSize: "18px", 
+                  fontWeight: 600,
+                  lineHeight: "1.5",
+                  flex: 1
+                }}>
+                  {question}
+                </div>
+              </div>
+              
+              <div style={{ 
+                display: "grid", 
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "12px"
+              }}>
+                {options.map((option) => {
+                  const isSelected = answers[index] === option.value;
+                  return (
+                    <button
+                      key={option.label}
+                      onClick={() => handleAnswer(index, option.value)}
+                      style={{
+                        padding: "16px 12px",
+                        borderRadius: "12px",
+                        border: isSelected ? "2px solid #6366f1" : "1px solid #475569",
+                        background: isSelected 
+                          ? "linear-gradient(135deg, #6366f1, #8b5cf6)" 
+                          : "#334155",
+                        color: isSelected ? "#ffffff" : "#cbd5e1",
+                        cursor: "pointer",
+                        transition: "all 0.3s ease",
+                        fontWeight: isSelected ? 600 : 500,
+                        fontSize: "15px",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: "8px",
+                        boxShadow: isSelected ? "0 4px 12px rgba(99, 102, 241, 0.3)" : "none"
+                      }}
+                      onMouseEnter={(e) => {
+                        if (!isSelected) {
+                          e.currentTarget.style.background = "#475569";
+                          e.currentTarget.style.borderColor = "#6366f1";
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (!isSelected) {
+                          e.currentTarget.style.background = "#334155";
+                          e.currentTarget.style.borderColor = "#475569";
+                        }
+                      }}
+                    >
+                      <span style={{ fontSize: "24px" }}>{option.icon}</span>
+                      <span>{option.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="option-buttons">
-              {options.map((option) => (
-                <button
-                  key={option.label}
-                  className={`option ${
-                    answers[index] === option.value ? "selected" : ""
-                  }`}
-                  onClick={() => handleAnswer(index, option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
 
-        <button className="submit-btn" onClick={handleSubmit} disabled={loading}>
-          {loading ? "Submitting..." : "Submit Assessment"}
+        {/* Submit Button */}
+        <button
+          onClick={handleSubmit}
+          disabled={loading || answeredCount < questions.length}
+          style={{
+            width: "100%",
+            padding: "18px",
+            fontSize: "18px",
+            fontWeight: 700,
+            background: answeredCount === questions.length
+              ? "linear-gradient(135deg, #6366f1, #8b5cf6)"
+              : "#475569",
+            color: "white",
+            border: "none",
+            borderRadius: "16px",
+            cursor: answeredCount === questions.length ? "pointer" : "not-allowed",
+            transition: "all 0.3s ease",
+            boxShadow: answeredCount === questions.length 
+              ? "0 4px 20px rgba(99, 102, 241, 0.4)" 
+              : "none",
+            opacity: answeredCount === questions.length ? 1 : 0.6
+          }}
+          onMouseEnter={(e) => {
+            if (answeredCount === questions.length && !loading) {
+              e.currentTarget.style.transform = "translateY(-2px)";
+              e.currentTarget.style.boxShadow = "0 6px 24px rgba(99, 102, 241, 0.5)";
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (answeredCount === questions.length) {
+              e.currentTarget.style.transform = "translateY(0)";
+              e.currentTarget.style.boxShadow = "0 4px 20px rgba(99, 102, 241, 0.4)";
+            }
+          }}
+        >
+          {loading ? (
+            <>⏳ Submitting Assessment...</>
+          ) : answeredCount < questions.length ? (
+            <>Complete all questions to submit ({questions.length - answeredCount} remaining)</>
+          ) : (
+            <>✓ Submit Assessment</>
+          )}
         </button>
+
+        {/* Help Text */}
+        <div style={{
+          marginTop: "30px",
+          padding: "20px",
+          background: "rgba(99, 102, 241, 0.1)",
+          border: "1px solid rgba(99, 102, 241, 0.2)",
+          borderRadius: "12px",
+          textAlign: "center"
+        }}>
+          <p style={{ color: "#94a3b8", fontSize: "13px", margin: 0, lineHeight: "1.6" }}>
+            💡 <strong style={{ color: "#93c5fd" }}>Tip:</strong> Answer based on how you've felt over the past 2 weeks. 
+            There are no right or wrong answers - be honest for the most accurate results.
+          </p>
+        </div>
       </div>
     </div>
   );
