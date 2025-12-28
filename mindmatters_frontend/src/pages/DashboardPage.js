@@ -447,10 +447,10 @@ const DashboardPage = () => {
               marginBottom: "8px",
               fontWeight: 700
             }}>
-              Interactive 3D Mood Visualization
+              3D Mood Timeline
             </h2>
             <p style={{ color: "#94a3b8", fontSize: "14px", margin: 0 }}>
-              Explore your emotional state through an immersive 3D experience
+              Interactive 3D bar chart showing your mood trends over the last 14 days
             </p>
           </div>
           <MoodVisualization3D 
