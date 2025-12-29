@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import API_BASE_URL from "../config/api";
 import Navigation from "../components/Navigation";
-import MoodVisualization3D from "../components/MoodVisualization3D";
+import Professional3DAnalytics from "../components/Professional3DAnalytics";
 import AchievementSystem from "../components/AchievementSystem";
 import {
   LineChart,
@@ -161,7 +161,16 @@ const DashboardPage = () => {
         color: "#f1f5f9"
       }}>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: "24px", marginBottom: "10px" }}>📊</div>
+          <div style={{ 
+            width: "40px", 
+            height: "40px", 
+            border: "4px solid #334155", 
+            borderTop: "4px solid #6366f1", 
+            borderRadius: "50%", 
+            animation: "spin 1s linear infinite",
+            margin: "0 auto 20px"
+          }}></div>
+          <style>{`@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }`}</style>
           <div>Loading your mood analytics...</div>
         </div>
       </div>
@@ -179,7 +188,7 @@ const DashboardPage = () => {
         color: "#f1f5f9"
       }}>
         <div style={{ textAlign: "center" }}>
-          <div style={{ color: "#f87171", marginBottom: "10px" }}>❌ {error}</div>
+          <div style={{ color: "#f87171", marginBottom: "10px", fontSize: "16px" }}>{error}</div>
           <button
             onClick={fetchAnalytics}
             style={{
@@ -417,7 +426,7 @@ const DashboardPage = () => {
           </div>
         </div>
 
-        {/* 3D Mood Visualization - Enhanced */}
+        {/* Professional 3D Analytics Visualization */}
         <div style={{
           background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
           padding: "40px",
@@ -439,20 +448,21 @@ const DashboardPage = () => {
           <div style={{ marginBottom: "30px", textAlign: "center" }}>
             <h2 style={{ 
               color: "#f1f5f9", 
-              fontSize: "28px", 
-              marginBottom: "8px",
-              fontWeight: 700
+              fontSize: "36px", 
+              marginBottom: "12px",
+              fontWeight: 700,
+              background: "linear-gradient(135deg, #93c5fd 0%, #6366f1 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text"
             }}>
-              3D Mood Timeline
+              3D Mood Analytics Dashboard
             </h2>
-            <p style={{ color: "#94a3b8", fontSize: "14px", margin: 0 }}>
-              Interactive 3D bar chart showing your mood trends over the last 14 days
+            <p style={{ color: "#94a3b8", fontSize: "16px", margin: 0, maxWidth: "900px", marginLeft: "auto", marginRight: "auto", lineHeight: "1.6" }}>
+              Interactive 3D visualization of your mood trends over the last 30 days. Each bar represents a journal entry with height indicating mood score and color representing mood type. Hover over bars to see detailed information.
             </p>
           </div>
-          <MoodVisualization3D 
-            mood={Object.entries(analytics.moodDistribution || {})
-              .sort(([, a], [, b]) => b - a)[0]?.[0]}
-            moodScore={analytics.averageMoodScore}
+          <Professional3DAnalytics 
             entries={analytics.moodTrends || []}
           />
         </div>
@@ -658,7 +668,7 @@ const DashboardPage = () => {
             onMouseOver={(e) => e.target.style.backgroundColor = "#dc2626"}
             onMouseOut={(e) => e.target.style.backgroundColor = "#ef4444"}
           >
-            📄 Download PDF Report
+            Download PDF Report
           </button>
           <button
             onClick={() => navigate("/journal")}
@@ -676,7 +686,7 @@ const DashboardPage = () => {
             onMouseOver={(e) => e.target.style.backgroundColor = "#4f46e5"}
             onMouseOut={(e) => e.target.style.backgroundColor = "#6366f1"}
           >
-            📝 Add Journal Entry
+            Add Journal Entry
           </button>
           <button
             onClick={() => navigate("/assessment")}
@@ -694,7 +704,7 @@ const DashboardPage = () => {
             onMouseOver={(e) => e.target.style.backgroundColor = "#7c3aed"}
             onMouseOut={(e) => e.target.style.backgroundColor = "#8b5cf6"}
           >
-            🧠 Take Assessment
+            Take Assessment
           </button>
         </div>
       </div>
