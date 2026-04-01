@@ -34,7 +34,7 @@ router.get("/mood", async (req, res) => {
     const moodTrends = entries
       .filter(entry => new Date(entry.created_at) >= thirtyDaysAgo)
       .map(entry => ({
-        date: entry.created_at.toISOString().split('T')[0],
+        date: new Date(entry.created_at).toISOString().split('T')[0],
         mood: entry.mood,
         score: entry.mood_score || 5,
         timestamp: entry.created_at

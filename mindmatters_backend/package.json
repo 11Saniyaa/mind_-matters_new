@@ -25,6 +25,8 @@
     "pdfkit": "^0.17.2",
     "react-router-dom": "^7.11.0",
     "sentiment": "^5.0.2",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^6.0.1",
     "vader-sentiment": "^1.1.3"
   },
   "devDependencies": {

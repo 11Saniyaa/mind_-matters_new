@@ -1,113 +1,110 @@
-import mysql from "mysql2/promise";
 import dotenv from "dotenv";
+import fs from "fs";
+import path from "path";
+import { open } from "sqlite";
+import sqlite3 from "sqlite3";
 
 dotenv.config();
 
-// Create connection pool
-// Remove quotes from password if present
-const dbPassword = process.env.DB_PASSWORD?.replace(/^["']|["']$/g, '') || "";
+const dbDirectory = process.env.DB_DIR || path.join(process.cwd(), "data");
+const dbFilePath = process.env.DB_FILE || path.join(dbDirectory, "mindmatters.sqlite");
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || "localhost",
-  user: process.env.DB_USER || "root",
-  password: dbPassword,
-  database: process.env.DB_NAME || "mindmatters",
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
+fs.mkdirSync(dbDirectory, { recursive: true });
+
+const dbPromise = open({
+  filename: dbFilePath,
+  driver: sqlite3.Database,
 });
 
-// Test connection
-pool
-  .getConnection()
-  .then((connection) => {
-    console.log("✅ MySQL connected successfully");
-    connection.release();
-    
-    // Initialize database tables
-    initializeTables();
-  })
-  .catch((err) => {
-    console.error("❌ MySQL connection error:", err.message);
-  });
+const pool = {
+  async query(sql, params = []) {
+    const db = await dbPromise;
+    const statement = sql.trim().toUpperCase();
 
-// Initialize database tables
+    if (statement.startsWith("SELECT") || statement.startsWith("PRAGMA")) {
+      const rows = await db.all(sql, params);
+      return [rows];
+    }
+
+    const result = await db.run(sql, params);
+    return [
+      {
+        insertId: result.lastID ?? 0,
+        affectedRows: result.changes ?? 0,
+      },
+    ];
+  },
+};
+
 async function initializeTables() {
   try {
-    // Users table
-    await pool.query(`
+    const db = await dbPromise;
+    await db.exec("PRAGMA foreign_keys = ON;");
+
+    await db.exec(`
       CREATE TABLE IF NOT EXISTS users (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        name VARCHAR(255) NOT NULL,
-        email VARCHAR(255) NOT NULL UNIQUE,
-        password VARCHAR(255) NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-      )
-    `);
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL UNIQUE,
+        password TEXT NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
 
-    // Journal entries table
-    await pool.query(`
       CREATE TABLE IF NOT EXISTS journal_entries (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        user_id INT NOT NULL,
-        mood VARCHAR(50) NOT NULL,
-        title VARCHAR(255) NOT NULL,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        mood TEXT NOT NULL,
+        title TEXT NOT NULL,
         content TEXT NOT NULL,
-        tags JSON,
-        mood_score INT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        tags TEXT,
+        mood_score INTEGER,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-      )
-    `);
+      );
 
-    // Chat messages table
-    await pool.query(`
       CREATE TABLE IF NOT EXISTS chat_messages (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        user_id INT,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER,
         message TEXT NOT NULL,
         response TEXT NOT NULL,
-        timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
-      )
-    `);
+      );
 
-    // Assessment results table
-    await pool.query(`
       CREATE TABLE IF NOT EXISTS assessment_results (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        user_id INT NOT NULL,
-        score INT NOT NULL,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        score INTEGER NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-      )
-    `);
+      );
 
-    // Goals table
-    await pool.query(`
       CREATE TABLE IF NOT EXISTS goals (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        user_id INT NOT NULL,
-        title VARCHAR(255) NOT NULL,
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        title TEXT NOT NULL,
         description TEXT,
-        category VARCHAR(50) NOT NULL,
-        target_value INT,
-        current_value INT DEFAULT 0,
-        target_date DATE,
-        status ENUM('active', 'completed', 'paused') DEFAULT 'active',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        category TEXT NOT NULL,
+        target_value INTEGER,
+        current_value INTEGER DEFAULT 0,
+        target_date TEXT,
+        status TEXT DEFAULT 'active' CHECK (status IN ('active', 'completed', 'paused')),
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-      )
+      );
     `);
 
+    console.log(`✅ SQLite connected: ${dbFilePath}`);
     console.log("✅ Database tables initialized");
   } catch (error) {
-    console.error("❌ Error initializing tables:", error.message);
+    console.error("❌ Database initialization error:", error.message);
   }
 }
+
+initializeTables();
 
 export default pool;
 

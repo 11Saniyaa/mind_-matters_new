@@ -20,7 +20,7 @@
 
 When the server starts successfully, you'll see:
 ```
-✅ MySQL connected successfully
+✅ SQLite connected: ...\mindmatters.sqlite
 ✅ Database tables initialized
 🚀 Server running on port 5000
 ```
@@ -36,10 +36,12 @@ netstat -ano | findstr :5000
 taskkill /PID <PID> /F
 ```
 
-### MySQL Connection Error
-- Check your `.env` file has correct MySQL credentials
-- Make sure MySQL service is running
-- Test connection: `node test-mysql-connection.js`
+### Database Path Issues
+- By default, the app creates a local database file at:
+  - `mindmatters_backend/data/mindmatters.sqlite`
+- You can customize it with environment variables:
+  - `DB_DIR` (directory for DB file)
+  - `DB_FILE` (full path to DB file)
 
 ### Check Server Status
 ```powershell
